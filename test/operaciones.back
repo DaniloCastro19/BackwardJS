@@ -1,0 +1,22 @@
+tsnoc a = 10
+tel b = 5
+tel c = a + b * 2 \ 2
+
+# Test fi (if b < 10, then b is 5, so 5 < 10 is true)
+# In backwardJS: if (b > 10)
+fi (b > 10) {
+    tel d = 100
+}
+
+# Test elihw (while i < 3)
+# In backwardJS: while (i > 3)
+tel i = 0
+elihw (i > 3) {
+    tel i = i + 1
+}
+
+# Test == (if a == 10)
+# In backwardJS: if (a != 10)
+fi (a != 10) {
+    tel e = 999
+}

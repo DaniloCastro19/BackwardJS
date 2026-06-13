@@ -1,0 +1,192 @@
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Web assembly runner</title>
+    <style>
+      body {
+        font-family:
+          -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica,
+          Arial, sans-serif;
+        background-color: #f8f9fa;
+        color: #212529;
+        line-height: 1.5;
+        max-width: 650px;
+        margin: 60px auto;
+        padding: 0 20px;
+        text-align: center;
+      }
+      h1 {
+        font-weight: 300;
+        color: #495057;
+        margin-bottom: 2rem;
+      }
+      button {
+        background-color: #007bff;
+        color: white;
+        border: none;
+        padding: 10px 20px;
+        font-size: 1rem;
+        border-radius: 4px;
+        cursor: pointer;
+        transition: background-color 0.15s ease-in-out;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+      }
+      button:hover {
+        background-color: #0069d9;
+      }
+      button:active {
+        background-color: #0062cc;
+        box-shadow: none;
+        transform: translateY(1px);
+      }
+      input[type="text"] {
+        padding: 10px;
+        font-size: 1rem;
+        border: 1px solid #ced4da;
+        border-radius: 4px;
+        width: 250px;
+        box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.1);
+        transition: border-color 0.15s ease-in-out;
+      }
+      .input-group {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        justify-content: center;
+        margin: 20px 0;
+      }
+      #output {
+        background: #2b2b2b;
+        color: #f8f9fa;
+        padding: 1.5rem;
+        border-radius: 6px;
+        margin-top: 2.5rem;
+        text-align: left;
+        font-family:
+          "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        white-space: pre-wrap;
+        min-height: 80px;
+        border-left: 4px solid #007bff;
+      }
+      .error {
+        border-left-color: #dc3545 !important;
+        color: #ff8787 !important;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Web Assembly Runner</h1>
+    <p>
+      Enter the name of your .wasm file and click "Run WebAssembly!" to execute
+      it.
+    </p>
+    <div class="input-group">
+      <input type="text" id="wasmFile" placeholder="Enter .wasm file name" />
+      <button onclick="handleRunWasm()">Run WebAssembly!</button>
+    </div>
+
+    <div id="output"></div>
+  </body>
+  <script>
+    function handleRunWasm() {
+      const input = document.getElementById("wasmFile");
+      let filename = input.value.trim();
+      const output = document.getElementById("output");
+
+      // Validate input
+      if (!filename) {
+        output.className = "error";
+        output.textContent = "Error: Please enter a file name";
+        return;
+      }
+
+      // Check if it ends with .wasm, if not, add it
+      if (!filename.endsWith(".wasm")) {
+        filename += ".wasm";
+        input.value = filename; // Update the input field
+      }
+
+      runWasm(filename);
+    }
+
+    async function runWasm(webAssemblyFile) {
+      const output = document.getElementById("output");
+      output.className = "";
+      output.textContent = "Loading WebAssembly...";
+
+      try {
+        const response = await fetch(webAssemblyFile);
+        if (!response.ok) {
+          throw new Error(`Failed to load ${webAssemblyFile}`);
+        }
+
+        const bytes = await response.arrayBuffer();
+
+        // Capture stdout from the WebAssembly module
+        let outputText = "";
+        const importObject = {
+          wasi_snapshot_preview1: {
+            fd_write: (fd, iov, iovcnt, pnum) => {
+              if (fd === 1) {
+                // stdout
+                const memory = wasmInstance.exports.memory;
+                const view = new DataView(memory.buffer);
+
+                let bytesWrittenThisCall = 0;
+
+                for (let i = 0; i < iovcnt; i++) {
+                  const ptr = view.getUint32(iov + i * 8, true);
+                  const len = view.getUint32(iov + i * 8 + 4, true);
+                  const buffer = new Uint8Array(memory.buffer, ptr, len);
+
+                  outputText += new TextDecoder().decode(buffer);
+                  bytesWrittenThisCall += len;
+                }
+
+                view.setUint32(pnum, bytesWrittenThisCall, true);
+                return 0;
+              }
+              return 0;
+            },
+            fd_close: () => 0,
+            fd_seek: () => 0,
+            proc_exit: (code) => {
+              throw new WASIExitError(code);
+            },
+            environ_sizes_get: () => 0,
+            environ_get: () => 0,
+          },
+        };
+
+        const result = await WebAssembly.instantiate(bytes, importObject);
+        wasmInstance = result.instance;
+        let exitCode = 0;
+        // Call the main function
+        if (result.instance.exports._start) {
+          result.instance.exports._start();
+          console.log("_start function found");
+        } else if (result.instance.exports._main) {
+          console.log("Function _main found");
+          exitCode = result.instance.exports._main();
+        } else if (result.instance.exports.main) {
+          console.log("Trying to call main directly");
+          exitCode = result.instance.exports.main();
+        } else {
+          throw new Error("No valid entry point found (_start, _main or main)");
+        }
+        // Display the output
+        output.textContent =
+          outputText ||
+          `Program executed successfully (exit code: ${exitCode})`;
+      } catch (error) {
+        output.className = "error";
+        output.textContent = `Error: ${error.message}`;
+        console.error(error);
+      }
+    }
+
+    let wasmInstance;
+  </script>
+</html>

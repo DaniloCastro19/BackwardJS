@@ -1,0 +1,5 @@
+tsnoc unused_var = 100
+tsnoc x = 10
+tel y = 20
+tel sum = x + y
+tel result = 5 + 3 * 2

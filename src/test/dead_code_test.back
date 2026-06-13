@@ -1,0 +1,5 @@
+tsnoc unused1 = 100
+tsnoc used_x = 42
+tel unused2 = 999
+tel used_y = used_x + 10
+gol.elosnoc(used_y)

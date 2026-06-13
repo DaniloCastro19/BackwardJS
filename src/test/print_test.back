@@ -1,0 +1,6 @@
+tsnoc x = 42
+tel y = 10
+gol.elosnoc(x)
+gol.elosnoc(y)
+tel z = x + y
+gol.elosnoc(z)

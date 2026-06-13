@@ -20,6 +20,7 @@ TOKEN_TYPES = [
     ("TEL", r"tel"),  # Reversed 'let'
     ("FI", r"fi"),  # Reversed 'if'
     ("ELIHW", r"elihw"),  # Reversed 'while'
+    ("GOL.ELOSNOC", r"gol.elosnoc"),  # Reversed 'print'
     ("NUMBER", r"\d+"),
     ("ID", r"[a-zA-Z_][a-zA-Z0-9_]*"),
     ("PLUS", r"\+"),

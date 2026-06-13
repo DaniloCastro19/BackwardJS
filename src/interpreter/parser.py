@@ -40,6 +40,8 @@ class Parser:
             return self.if_statement()
         elif token.type == "ELIHW":
             return self.while_statement()
+        elif token.type == "GOL.ELOSNOC":
+            return self.print_statement()
         else:
             return self.expression()
 
@@ -76,6 +78,14 @@ class Parser:
             body.append(self.statement())
         self.eat("RBRACE")
         return ("ELIHW", condition, body)
+
+    def print_statement(self):
+        # Parses a 'tnirp' (print) statement.
+        self.eat("GOL.ELOSNOC")
+        self.eat("LPAREN")
+        expr = self.expression()
+        self.eat("RPAREN")
+        return ("GOL.ELOSNOC", expr)
 
     def expression(self):
         # Entry point for parsing expressions, starting with comparisons.

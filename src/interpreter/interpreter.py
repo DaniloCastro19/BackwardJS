@@ -70,4 +70,10 @@ class Interpreter:
                 for stmt in body:
                     res = self.eval(stmt)
             return res
+
+        elif node[0] == "GOL.ELOSNOC":
+            expr = node[1]
+            value = self.eval(expr)
+            print(value)
+            return value
         return None

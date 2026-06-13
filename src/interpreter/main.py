@@ -2,18 +2,22 @@ from lexer import Lexer
 from parser import Parser
 from interpreter import Interpreter
 import sys
+import time
 
 
 def main():
     """
     The main entry point for the backwardJS interpreter.
     """
+    start_time = time.perf_counter()
+    
     # Check for correct CLI usage.
     if len(sys.argv) < 2:
         print("Usage: python backward_interpreter.py <filename.back>")
         return
 
     filename = sys.argv[1]
+    debug_mode = "--debug" in sys.argv
     # Enforce the .back file extension.
     if not filename.endswith(".back"):
         print("Error: Only .back files are supported.")
@@ -46,10 +50,13 @@ def main():
     interpreter = Interpreter()
     try:
         interpreter.interpret(ast)
-        if interpreter.variables:
+        end_time = time.perf_counter()
+        elapsed_ms = (end_time - start_time) * 1000
+        if interpreter.variables and debug_mode:
             print("Debug Variables:")
             for var, val in interpreter.variables.items():
                 print(f"  {var} = {val}")
+        print(f"Execution time: {elapsed_ms:.2f}ms")
     except Exception as e:
         print(f"Runtime Error: {e}")
 

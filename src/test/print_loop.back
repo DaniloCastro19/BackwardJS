@@ -1,0 +1,6 @@
+tel i = 0
+elihw (i > 3) {
+    gol.elosnoc(i)
+    tel i = i + 1
+}
+gol.elosnoc(10)

@@ -1,5 +1,6 @@
 import sys
 import os
+import time
 from transpiler import CTranspiler
 
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "interpreter")))
@@ -8,6 +9,8 @@ from lexer import Lexer
 from parser import Parser
 
 def main():
+    start_time = time.perf_counter()
+    
     if len(sys.argv) < 2:
         print("Usage: python main.py <filename.back> [output.c]")
         return
@@ -46,7 +49,10 @@ def main():
     with open(output_filename, "w") as f:
         f.write(c_code)
 
+    end_time = time.perf_counter()
+    elapsed_time = (end_time - start_time) * 1000
     print(f"Successfully transpiled {filename} to {output_filename}")
+    print(f"Transpilation time: {elapsed_time:.2f}ms")
 
 if __name__ == "__main__":
     main()

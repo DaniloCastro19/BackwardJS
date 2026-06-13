@@ -19,7 +19,6 @@ def main():
         print("Error: Only .back files are supported.")
         return
 
-    # Attempt to read the source file.
     try:
         with open(filename, "r") as f:
             code = f.read()
@@ -27,7 +26,7 @@ def main():
         print(f"Error: File {filename} not found.")
         return
 
-    # Tokenize the input code.
+    # Tokenization
     lexer = Lexer(code)
     try:
         tokens = lexer.tokenize()
@@ -47,9 +46,8 @@ def main():
     interpreter = Interpreter()
     try:
         interpreter.interpret(ast)
-        # Display variables for verification if any exist.
         if interpreter.variables:
-            print("Variables:")
+            print("Debug Variables:")
             for var, val in interpreter.variables.items():
                 print(f"  {var} = {val}")
     except Exception as e:
@@ -57,5 +55,4 @@ def main():
 
 
 if __name__ == "__main__":
-    # Execute the main function.
     main()
